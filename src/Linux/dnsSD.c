@@ -154,10 +154,16 @@ extern "C" {
 			    ans_len,
 			    res_len);
 	    if(callback) {
-	      char fqdn_port[PACKETSZ];
-	      sprintf(fqdn_port, "%s/%u", fqdn, res_prt);
-	      // use key == NULL to indicate that the value is host:port
-	      (*callback)(sp, rtype, res_ttl, NULL, 0, (u_char *)fqdn_port, strlen(fqdn_port), settings);
+	      // With thanks to HoYeon Kuk for pointing out that this expanded FDQN can be large
+	      // and must be bounds checked carefully because the trailing port can add additional
+	      // characters (e.g. "<long-fdqn>/65535").
+	      char fqdn_port[MAXDNAME + 8];
+	      int fp_len = snprintf(fqdn_port, sizeof(fqdn_port), "%s/%u", fqdn, res_prt);
+	      if(fp_len > 0
+		 && (size_t)fp_len < sizeof(fqdn_port)) {
+		// use key == NULL to indicate that the value is host:port
+		(*callback)(sp, rtype, res_ttl, NULL, 0, (u_char *)fqdn_port, fp_len, settings);
+	      }
 	    }
 	  }
 	}
