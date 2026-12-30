@@ -25,7 +25,7 @@ extern "C" {
   }
 
   void sfd_xdr_enc_int32(SFDBuf *buf, uint32_t val32) {
-    SFD_ASSERT(buf->cursor < SFD_MAX_SAMPLE_QUADS-1);
+    SFD_ASSERT(buf->cursor < SFD_MAX_SAMPLE_QUADS);
     buf->xdr[buf->cursor++] = htonl(val32);
   }
 
@@ -51,10 +51,10 @@ extern "C" {
   void sfd_xdr_enc_bytes(SFDBuf *buf, u_char *data, uint32_t len) {
     if(len) {
       uint32_t quads = (len + 3) >> 2;
+      SFD_ASSERT(buf->cursor < (SFD_MAX_SAMPLE_QUADS - quads));
       u_char *ptr = (u_char *)sfd_xdr_ptr(buf);
       buf->cursor += quads;
-      SFD_ASSERT(buf->cursor < SFD_MAX_SAMPLE_QUADS-1);
-      buf->xdr[buf->cursor] = 0; // Clear the 'landing pad' (so any pad bytes are 00s).
+      buf->xdr[buf->cursor - 1] = 0; // Clear the 'landing pad' (so any pad bytes are 00s).
       memcpy(ptr, data, len);
     }
   }
@@ -75,7 +75,7 @@ extern "C" {
   }
 
   void sfd_xdr_enc_ip4(SFDBuf *buf, uint32_t ipv4) {
-    SFD_ASSERT(buf->cursor < SFD_MAX_SAMPLE_QUADS-1);
+    SFD_ASSERT(buf->cursor < SFD_MAX_SAMPLE_QUADS);
     buf->xdr[buf->cursor++] = ipv4; // no byte-swap
   }
 
@@ -84,7 +84,6 @@ extern "C" {
   }
 
   void sfd_xdr_enc_ip(SFDBuf *buf, SFLAddress *ip) {
-    SFD_ASSERT(buf->cursor < (SFD_MAX_SAMPLE_QUADS-2));
     sfd_xdr_enc_int32(buf, ip->type);
     if(ip->type == SFLADDRESSTYPE_IP_V6)
       sfd_xdr_enc_bytes(buf, (u_char *)&ip->address.ip_v6.addr, 16);
@@ -93,8 +92,8 @@ extern "C" {
   }
 
   void sfd_xdr_start_tlv(SFDBuf *buf, uint32_t tag) {
-    SFD_ASSERT(buf->cursor < (SFD_MAX_SAMPLE_QUADS-2));
-    SFD_ASSERT(buf->nstack < (SFD_XDR_MAX_STACKDEPTH-1));
+    SFD_ASSERT(buf->cursor < (SFD_MAX_SAMPLE_QUADS-1));
+    SFD_ASSERT(buf->nstack < SFD_XDR_MAX_STACKDEPTH);
     buf->xdr[buf->cursor++] = htonl(tag);
     buf->stack[buf->nstack++] = buf->cursor; // remember cursor offset
     buf->xdr[buf->cursor++] = htonl(0); // place-holder for length
@@ -103,7 +102,7 @@ extern "C" {
   void sfd_xdr_end_tlv(SFDBuf *buf) {
     SFD_ASSERT(buf->nstack > 0);
     uint32_t c_len = buf->stack[--buf->nstack];
-    SFD_ASSERT(c_len < (SFD_MAX_SAMPLE_QUADS-1));
+    SFD_ASSERT(c_len < SFD_MAX_SAMPLE_QUADS);
     buf->xdr[c_len] = htonl((buf->cursor - c_len - 1) << 2);
   }
 
