@@ -791,7 +791,7 @@ extern "C" {
     pod->gpu_dev_tried = YES;
     // look through devices to see if individial GPUs are exposed
     char path[HSP_MAX_PATHLEN];
-    sprintf(path, "%s/%s/devices.list", mdata->cgroup_devices_path, pod->cgroup_devices);
+    snprintf(path, HSP_MAX_PATHLEN, "%s/%s/devices.list", mdata->cgroup_devices_path, pod->cgroup_devices);
     FILE *procFile = fopen(path, "r");
     if(procFile) {
       UTArray *arr = pod->vm.gpus;

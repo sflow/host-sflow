@@ -593,7 +593,7 @@ extern "C" {
   static void readContainerGPUsFromDev(EVMod *mod, HSPVMState_CONTAINERD *container) {
     // look through devices to see if individial GPUs are exposed
     char path[HSP_MAX_PATHLEN];
-    sprintf(path, SYSFS_STR "/fs/cgroup/devices/%s/devices.list", container->cgroup_devices);
+    snprintf(path, HSP_MAX_PATHLEN, SYSFS_STR "/fs/cgroup/devices/%s/devices.list", container->cgroup_devices);
     FILE *procFile = fopen(path, "r");
     if(procFile) {
       UTArray *arr = container->vm.gpus;

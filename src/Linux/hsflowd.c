@@ -1400,7 +1400,7 @@ extern "C" {
     char *gdbPath = STRINGIFY_DEF(GDB);
     if(my_strlen(gdbPath)) {
       char pidStr[32];
-      sprintf(pidStr, "%u", getpid());
+      snprintf(pidStr, 32, "%u", getpid());
       pid_t childPid = fork();
       if(childPid == -1) {
 	fprintf(outFile, "gdb backtrace fork failed\n");

@@ -363,7 +363,7 @@ extern "C" {
     uint64_t cpu_total = 0;
     // compare with the reading of /proc/stat in readCpuCounters.c
     char path[HSP_SYSTEMD_MAX_FNAME_LEN+1];
-    sprintf(path, PROCFS_STR "/%u/stat", process->pid);
+    snprintf(path, HSP_SYSTEMD_MAX_FNAME_LEN+1, PROCFS_STR "/%u/stat", process->pid);
     FILE *statFile = fopen(path, "r");
     if(statFile == NULL) {
       EVDebug(mod, 2, "cannot open %s : %s", path, strerror(errno));
@@ -418,7 +418,7 @@ extern "C" {
     HSP_mod_SYSTEMD *mdata = (HSP_mod_SYSTEMD *)mod->data;
     uint64_t rss = 0;
     char path[HSP_SYSTEMD_MAX_FNAME_LEN+1];
-    sprintf(path, PROCFS_STR "/%u/statm", process->pid);
+    snprintf(path, HSP_SYSTEMD_MAX_FNAME_LEN+1, PROCFS_STR "/%u/statm", process->pid);
     FILE *statFile = fopen(path, "r");
     if(statFile == NULL) {
       EVDebug(mod, 2, "cannot open %s : %s", path, strerror(errno));
@@ -466,7 +466,7 @@ extern "C" {
     uint64_t rd_bytes = 0;
     uint64_t wr_bytes = 0;
     char path[HSP_SYSTEMD_MAX_FNAME_LEN+1];
-    sprintf(path, PROCFS_STR "/%u/io", process->pid);
+    snprintf(path, HSP_SYSTEMD_MAX_FNAME_LEN+1, PROCFS_STR "/%u/io", process->pid);
     FILE *statFile = fopen(path, "r");
     if(statFile == NULL) {
       EVDebug(mod, 2, "cannot open %s : %s", path, strerror(errno));

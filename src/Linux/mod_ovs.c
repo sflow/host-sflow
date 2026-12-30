@@ -100,7 +100,7 @@ extern "C" {
     strArrayReset(mdata->config.targets);
     for(int i = 0; i < mdata->config.num_collectors; i++) {
       char target[SFVS_MAX_LINELEN];
-      sprintf(target, "%s:%u",
+      snprintf(target, SFVS_MAX_LINELEN, "%s:%u",
 	      mdata->config.collectors[i].ip,
 	      mdata->config.collectors[i].port);
       strArrayAdd(mdata->config.targets, target);
